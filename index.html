@@ -158,27 +158,81 @@
         .anim-purple { animation: flash-purple 1s infinite; }
         .anim-green { animation: flash-green 2s infinite; }
 
-        .voice-controls { margin-top: 10px; }
-        
-        .quick-lang-container {
-            display: flex; justify-content: flex-end; align-items: center;
-            margin-bottom: 5px;
-        }
-        .lang-icon { font-size: 1.2em; margin-right: 5px; }
-        .small-select {
-            padding: 4px 8px; border: 1px solid #ccc; border-radius: 15px; 
-            font-size: 0.8rem; background-color: #fff; color: #555; outline: none;
+        /* --- 修改區域開始：語音按鈕版面重構 --- */
+        .voice-wrapper {
+            display: flex; /* 使用 Flexbox 讓按鈕與資訊並排 */
+            gap: 15px;
+            align-items: center;
+            margin-top: 15px;
         }
 
         .btn-voice { 
-            width: 100%; padding: 12px; border: none; border-radius: 8px; 
-            background-color: #17a2b8; color: white; font-weight: bold; cursor: pointer;
-            display: flex; justify-content: center; align-items: center; gap: 8px;
+            width: 110px; /* 固定寬度，使其適中 */
+            aspect-ratio: 1 / 1; /* 正方形 */
+            padding: 5px; 
+            border: none; 
+            border-radius: 15px; 
+            background-color: #17a2b8; 
+            color: white; 
+            font-weight: bold; 
+            cursor: pointer;
+            
+            /* 內容垂直置中 */
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+            font-size: 1rem;
+            line-height: 1.2;
+            flex-shrink: 0; /* 防止被擠壓 */
         }
         .btn-voice.recording { background-color: var(--danger-color); animation: pulse 1s infinite; }
+        .btn-voice span.icon { font-size: 1.8rem; margin-bottom: 5px; }
 
-        .footer-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; padding-bottom: 30px;}
-        .btn-main { width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; color: white; }
+        .voice-info-side {
+            flex-grow: 1; /* 佔滿右側剩餘空間 */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .quick-lang-container {
+            display: flex; align-items: center; justify-content: flex-start; /* 改為靠左對齊 */
+        }
+        .lang-icon { font-size: 1.2em; margin-right: 5px; }
+        .small-select {
+            padding: 6px 10px; border: 1px solid #ccc; border-radius: 15px; 
+            font-size: 0.9rem; background-color: #fff; color: #555; outline: none; width: 100%;
+        }
+        /* --- 修改區域結束 --- */
+
+        .footer-btns { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-top: 20px; 
+            padding-bottom: 30px;
+        }
+        .btn-main { 
+            width: 100%; 
+            aspect-ratio: 1 / 1; 
+            padding: 10px; 
+            border: none; 
+            border-radius: 15px; 
+            font-size: 1.25rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            color: white;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+            line-height: 1.3;
+        }
+
         .btn-save { background-color: var(--primary-color); }
         .btn-view { background-color: #6c757d; }
         .btn-drive { background-color: var(--drive-color); }
@@ -210,7 +264,7 @@
             <h3>🔒 Login (登入)</h3>
             <p style="color:#666; font-size:0.9em;">Please enter password<br>(請輸入密碼)</p>
             <input type="password" id="loginPass" class="login-input" placeholder="Password">
-            <button class="btn-main btn-save" onclick="checkLogin()">Login (進入)</button>
+            <button class="btn-main btn-save" style="aspect-ratio: auto; padding: 15px;" onclick="checkLogin()">Login (進入)</button>
         </div>
     </div>
 
@@ -256,31 +310,33 @@
             <span class="section-title">2. Note (文字/語音)</span>
             <textarea id="noteInput" placeholder="After taking a photo, type here or use voice... (拍照後，在此輸入或使用語音)"></textarea>
             
-            <div class="voice-controls">
-                
-                <div class="quick-lang-container">
-                    <span class="lang-icon">🌐</span>
-                    <select id="main-lang" class="small-select" onchange="syncLanguage('main')">
-                        <option value="cmn-Hant-TW">中文 (繁體)</option>
-                        <option value="en-US">English</option>
-                        <option value="ja-JP">日本語</option>
-                        <option value="hi-IN">हिन्दी (Hindi)</option>
-                    </select>
-                </div>
-
+            <div class="voice-wrapper">
                 <button type="button" class="btn-voice" id="voiceBtn" onclick="toggleVoice()">
-                    🎤 Start Voice (開始錄音)
+                    <span class="icon">🎤</span>
+                    <span id="voiceBtnText">Start<br>Voice</span>
                 </button>
-                <div style="text-align: right; font-size: 0.9em; color: #555; margin-top: 8px; font-weight: bold;">
-                    Time left: <span id="display-timeout" style="color:#d63384; font-size:1.1em;">10</span> s
+
+                <div class="voice-info-side">
+                    <div class="quick-lang-container">
+                        <span class="lang-icon">🌐</span>
+                        <select id="main-lang" class="small-select" onchange="syncLanguage('main')">
+                            <option value="cmn-Hant-TW">中文 (繁體)</option>
+                            <option value="en-US">English</option>
+                            <option value="ja-JP">日本語</option>
+                            <option value="hi-IN">हिन्दी (Hindi)</option>
+                        </select>
+                    </div>
+                    <div style="font-size: 0.9em; color: #555; font-weight: bold;">
+                        Time left: <span id="display-timeout" style="color:#d63384; font-size:1.3em;">10</span> s
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="footer-btns">
-            <button class="btn-main btn-save" id="saveBtn" onclick="saveToCloud()">💾 Save to Cloud (存檔至雲端)</button>
-            <button class="btn-main btn-view" onclick="viewExcel()">📊 View Excel (檢視 Excel)</button>
-            <button class="btn-main btn-drive" onclick="viewDriveFolder()">📂 View Photos (檢視雲端照片)</button>
+            <button class="btn-main btn-save" id="saveBtn" onclick="saveToCloud()">💾 Save<br>(存檔)</button>
+            <button class="btn-main btn-view" onclick="viewExcel()">📊 Excel<br>(檢視)</button>
+            <button class="btn-main btn-drive" onclick="viewDriveFolder()">📂 Photos<br>(相簿)</button>
         </div>
     </div>
 
@@ -332,7 +388,7 @@
                 <p>✅ Cloud Paths are Locked (System Mode)</p>
             </div>
 
-            <button class="btn-main btn-save" onclick="saveSettings()">Save Settings (儲存設定)</button>
+            <button class="btn-main btn-save" style="aspect-ratio: auto; padding: 12px;" onclick="saveSettings()">Save Settings (儲存設定)</button>
         </div>
     </div>
 
@@ -341,7 +397,6 @@
     const DEFAULT_PASS = "1234"; 
     
     // --- 這裡是你要求的寫死路徑 (FIXED PATHS) ---
-    // 我已經將你提供的連結轉換成對應的 ID 並固定於此。
     const FIXED_SCRIPT_ID = "AKfycbw7FDLF8CQCOZ_ymj4rs8qbmfysb-K4tpaixcT8WaCqND2Lhe2GiaP3imzlro7fAEYAgA";
     const FIXED_SHEET_ID = "1nLrtWHWr07_U-ieWSp8dqVA7nOZxyhAMhSwslDG_znM";
     const FIXED_FOLDER_ID = "1IjQ_x50b8OGVOTOtsTEVVa3jWODhJleh";
@@ -352,8 +407,8 @@
     // 錄音狀態
     let isRecording = false; 
     let isManualStop = false; 
-    let voiceTimer = null;          
-    let countdownInterval = null;   
+    let voiceTimer = null;           
+    let countdownInterval = null;    
     let punctuationTimer = null; 
     let timeLeft = 0; 
     let snapshotText = ""; 
@@ -419,7 +474,6 @@
         localStorage.setItem("cfg_lang", val);
     }
 
-    // 雖然現在寫死了，但保留此函數以防未來需要
     function extractId(input) {
         if (!input) return "";
         input = input.trim();
@@ -576,7 +630,7 @@
         isRecording = true;
         isManualStop = false; 
         document.getElementById('voiceBtn').classList.add('recording');
-        document.getElementById('voiceBtn').innerText = "🛑 Stop";
+        document.getElementById('voiceBtnText').innerHTML = "🛑<br>Stop";
         
         // 建立快照
         snapshotText = document.getElementById('noteInput').value;
@@ -685,7 +739,7 @@
         if(punctuationTimer) clearTimeout(punctuationTimer);
         
         document.getElementById('voiceBtn').classList.remove('recording');
-        document.getElementById('voiceBtn').innerText = "🎤 Start Voice (開始錄音)";
+        document.getElementById('voiceBtnText').innerHTML = "Start<br>Voice";
         
         const noteInput = document.getElementById('noteInput');
         noteInput.classList.remove('anim-red', 'anim-purple', 'anim-green');
@@ -781,4 +835,3 @@
 
 </body>
 </html>
-
